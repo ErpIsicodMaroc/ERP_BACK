@@ -1,0 +1,56 @@
+server:
+  port: 8085
+
+spring:
+  config:
+    import: optional:classpath:secret.yml
+  datasource:
+    url: jdbc:postgresql://localhost:5433/erp_projet
+    username: erp_admin
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        show_sql: false
+    show-sql: false
+  liquibase:
+    #clear-checksums: true
+    change-log: classpath:db/changelog/db.changelog-master.xml
+#    contexts: dev
+    enabled: true
+#    drop-first: false
+
+  kafka:
+    bootstrap-servers: localhost:29092
+    consumer:
+      group-id: projet-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/erp-maroc
+  data:
+    elasticsearch:
+      repositories:
+        enabled: false
+    redis:
+      repositories:
+        enabled: false
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${EUREKA_USERNAME}:${EUREKA_PASSWORD}@localhost:8761/eureka/

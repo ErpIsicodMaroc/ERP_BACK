@@ -1,0 +1,38 @@
+# Secrets and Config files
+secret.yml
+application-secret.yml
+*-secret.yml
+*.env
+*.env.*
+.env.local
+.env.*.local
+.env.*.vault
+
+# Logs
+logs/
+*.log
+
+# Database
+*.sql
+*.backup
+*.bak
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Build outputs
+target/
+*.jar
+*.war
+.gradle/
+build/
+
+
+.metals/
+
+# Secrets
+secret.yml

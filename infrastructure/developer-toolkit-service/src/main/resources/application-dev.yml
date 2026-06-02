@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: developer-toolkit-service
+  config:
+    import: optional:file:./secret.yml, optional:configserver:http://localhost:8888
+  cloud:
+    config:
+      enabled: false
+      fail-fast: false
+
+server:
+  port: 8096
+
+eureka:
+  client:
+    enabled: false
+
+logging:
+  level:
+    ma.erp.toolkit: DEBUG
+    org.springframework.web: DEBUG
+    com.squareup.javapoet: DEBUG
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+toolkit:
+  workspace:
+    root-path: ${TOOLKIT_WORKSPACE_ROOT:}  # Auto-détecté si vide
+    services-dir: services
+
+  code-generation:
+    default-package-base: net.isicod.erp
+    enable-lombok: true
+    enable-mapstruct: true
+    enable-validation: true
+    java-version: 21
+    spring-boot-version: 3.4.1
+
+  output:
+    format: json
+    include-statistics: true
+    include-instructions: true
+
+  templates:
+    enable-custom-templates: false

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.25.xsd">
+
+    <changeSet id="commentaires-auteur-001" author="mouslim">
+        <sql splitStatements="false">
+            ALTER TABLE "commentaires" ADD COLUMN IF NOT EXISTS "membre_equipe_id" UUID;
+            ALTER TABLE "commentaires" ADD COLUMN IF NOT EXISTS "modified_at" TIMESTAMP WITHOUT TIME ZONE;
+
+            DO $$
+            BEGIN
+                IF NOT EXISTS (
+                    SELECT 1
+                    FROM pg_constraint
+                    WHERE conname = 'fk_commentaires_membre_equipe'
+                ) THEN
+                    ALTER TABLE "commentaires"
+                        ADD CONSTRAINT "fk_commentaires_membre_equipe"
+                        FOREIGN KEY ("membre_equipe_id")
+                        REFERENCES "membres_equipe" ("id")
+                        ON UPDATE NO ACTION
+                        ON DELETE NO ACTION;
+                END IF;
+            END $$;
+
+            CREATE INDEX IF NOT EXISTS "idx_commentaires_ticket_deleted_created"
+                ON "commentaires" ("ticket_id", "deleted", "created_at");
+            CREATE INDEX IF NOT EXISTS "idx_commentaires_membre_equipe"
+                ON "commentaires" ("membre_equipe_id");
+        </sql>
+    </changeSet>
+</databaseChangeLog>

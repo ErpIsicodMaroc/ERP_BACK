@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: auth-service
+          uri: lb://AUTH-USER-SERVICE
+          predicates:
+            - Path=/api/v1/auth/**, /api/v1/users/**
+          filters:
+            - StripPrefix=0
+
+        - id: comptabilite-service
+          uri: lb://COMPTABILITE-SERVICE
+          predicates:
+            - Path=/api/v1/comptabilite/**
+          filters:
+            - StripPrefix=0
+
+        - id: vente-service
+          uri: lb://VENTE-SERVICE
+          predicates:
+            - Path=/api/v1/ventes/**, /api/v1/clients/**, /api/v1/factures/**
+          filters:
+            - StripPrefix=0
+
+        - id: rh-service
+          uri: lb://RH-PAIE-SERVICE
+          predicates:
+            - Path=/api/v1/rh/**, /api/v1/employes/**, /api/v1/paie/**
+          filters:
+            - StripPrefix=0
+
+        - id: projet-service
+          uri: lb://PROJET-SERVICE
+          predicates:
+            - Path=/api/v1/projets/**, /api/v1/taches/**
+          filters:
+            - StripPrefix=0

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.0.xsd">
+
+    <!-- ── Tenant par défaut ─────────────────────────────────────────── -->
+    <changeSet id="insert-tenant-default" author="system">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM tenants
+                WHERE id = '00000000-0000-0000-0000-000000000001'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="tenants">
+            <column name="id"         value="00000000-0000-0000-0000-000000000001"/>
+            <column name="libelle"    value="ISICOD"/>
+            <column name="deleted"    valueBoolean="false"/>
+            <column name="created_at" valueComputed="NOW()"/>
+            <column name="updated_at" valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+    <!-- ── Département transverse ────────────────────────────────────── -->
+    <changeSet id="insert-departement-transverse" author="system">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM departements
+                WHERE libelle = 'TRANSVERSE'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="departements">
+            <column name="id"             value="00000000-0000-0000-0000-000000000002"/>
+            <column name="libelle"        value="TRANSVERSE"/>
+            <column name="description"    value="Département transverse — rôles globaux"/>
+            <column name="is_departement" valueBoolean="false"/>
+            <column name="tenant_id"      value="00000000-0000-0000-0000-000000000001"/>
+            <column name="deleted"        valueBoolean="false"/>
+            <column name="created_at"     valueComputed="NOW()"/>
+            <column name="updated_at"     valueComputed="NOW()"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

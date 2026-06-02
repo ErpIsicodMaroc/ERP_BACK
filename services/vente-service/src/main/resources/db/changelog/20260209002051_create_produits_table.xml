@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20260209002051-1" author="erp-toolkit">
+        <comment>Création de la table produits</comment>
+
+        <createTable tableName="produits">
+            <!-- Colonnes héritées de BaseEntity -->
+            <column name="id" type="UUID">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_produits"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="updated_at" type="TIMESTAMP"/>
+
+            <column name="created_by" type="VARCHAR(255)"/>
+
+            <column name="updated_by" type="VARCHAR(255)"/>
+
+            <column name="version" type="BIGINT"/>
+
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="deleted_at" type="TIMESTAMP"/>
+
+            <column name="deleted_by" type="VARCHAR(255)"/>
+
+            <!-- Colonnes spécifiques à Produit -->
+            <column name="reference" type="VARCHAR(30)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+
+            <column name="designation" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="prix_unitaire" type="NUMERIC(19,2)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="quantite_stock" type="INTEGER">
+            </column>
+
+            <column name="categorie" type="VARCHAR(50)">
+            </column>
+
+            <column name="description" type="VARCHAR(1000)">
+            </column>
+
+            <column name="actif" type="BOOLEAN">
+            </column>
+
+        </createTable>
+
+    </changeSet>
+
+</databaseChangeLog>

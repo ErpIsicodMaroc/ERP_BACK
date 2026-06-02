@@ -1,0 +1,30 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/erp_auth
+    username: erp_admin
+    password: erp_secret_2024
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/erp-maroc
+          jwk-set-uri: http://localhost:8180/realms/erp-maroc/protocol/openid-connect/certs
+
+  redis:
+    host: localhost
+    port: 6379
+    password: redis_secret_2024

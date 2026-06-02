@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: rh-paie-service
+  config:
+    import: optional:file:./secret.yml, optional:configserver:http://${CONFIG_SERVER_USERNAME}:${CONFIG_SERVER_PASSWORD}@localhost:8888
+  profiles:
+    active: dev

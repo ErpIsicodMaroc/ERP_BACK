@@ -1,0 +1,81 @@
+server:
+  port: 8096
+
+spring:
+  application:
+    name: developer-toolkit-service
+  
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+
+  cloud:
+    config:
+      enabled: false
+      fail-fast: false
+
+eureka:
+  client:
+    enabled: false
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    ma.erp.toolkit: DEBUG
+    com.squareup.javapoet: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# SpringDoc OpenAPI
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  show-actuator: true
+
+# Configuration spécifique au toolkit
+toolkit:
+  workspace:
+    root-path: ${TOOLKIT_WORKSPACE_ROOT:}  # Chemin racine du projet ERP (ex: C:/Users/pc/Documents/Project/erp_isicod)
+    services-dir: services                  # Répertoire contenant les microservices
+
+  code-generation:
+    default-package-base: net.isicod.erp
+    enable-lombok: true
+    enable-mapstruct: true
+    enable-validation: true
+    java-version: 21
+    spring-boot-version: 3.4.1
+  
+  output:
+    format: json
+    include-statistics: true
+    include-instructions: true
+  
+  templates:
+    enable-custom-templates: false
+    templates-path: classpath:templates/

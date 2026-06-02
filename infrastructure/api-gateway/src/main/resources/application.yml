@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:classpath:secret.yml, optional:configserver:http://${CONFIG_SERVER_USERNAME}:${CONFIG_SERVER_PASSWORD}@localhost:8888
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/erp-maroc
+          jwk-set-uri: http://localhost:8180/realms/erp-maroc/protocol/openid-connect/certs
+  cloud:
+    gateway:
+      routes:
+        - id: auth-bff
+          uri: lb://auth-user-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - RewritePath=/api/auth/(?<segment>.*), /api/auth/${segment}
+
+        - id: auth-protected
+          uri: lb://auth-user-service
+          predicates:
+            - Path=/api/v1/auth/**
+          filters:
+            - RewritePath=/api/v1/auth/(?<segment>.*), /api/auth/${segment}
+
+        - id: vente-service
+          uri: lb://vente-service
+          predicates:
+            - Path=/api/v1/produits/**
+          filters:
+            - RewritePath=/api/v1/(?<segment>.*), /${segment}
+
+        - id: comptabilite-service
+          uri: lb://comptabilite-service
+          predicates:
+            - Path=/api/v1/factures/**, /api/v1/ecritures/**
+          filters:
+            - RewritePath=/api/v1/(?<segment>.*), /${segment}
+
+        - id: rh-paie-service
+          uri: lb://rh-paie-service
+          predicates:
+            - Path=/api/v1/employes/**, /api/v1/paie/**
+          filters:
+            - RewritePath=/api/v1/(?<segment>.*), /${segment}
+
+        - id: projet-service
+          uri: lb://projet-service
+          predicates:
+            - Path=/projets/**
+          filters:
+            - RewritePath=/api/v1/(?<segment>.*), /${segment}
+eureka:
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port:8080}
+  client:
+    service-url:
+      defaultZone: http://${EUREKA_USERNAME}:${EUREKA_PASSWORD}@localhost:8761/eureka/

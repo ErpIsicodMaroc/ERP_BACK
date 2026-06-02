@@ -1,0 +1,49 @@
+server:
+  port: 8761
+
+spring:
+  import: optional:classpath:secret.yml
+  # Configuration base de données
+  application:
+    name: eureka-server
+  config:
+    import: optional:classpath:secret.yml, optional:configserver:http://${CONFIG_SERVER_USERNAME}:${CONFIG_SERVER_PASSWORD}@localhost:8888
+  profiles:
+    active: dev
+
+  # Désactiver temporairement Config Server pour les tests
+  cloud:
+    config:
+      enabled: true
+
+  security:
+    user:
+      name: eureka-admin
+      password: ${EUREKA_PASSWORD}
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${EUREKA_USERNAME}:${EUREKA_PASSWORD}@localhost:8761/eureka/
+  server:
+    wait-time-in-ms-when-sync-empty: 0
+    enable-self-preservation: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    com.netflix.eureka: DEBUG
+    com.netflix.discovery: DEBUG

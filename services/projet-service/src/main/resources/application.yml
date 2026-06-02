@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: projet-service
+  config:
+    import: optional:file:./secret.yml, optional:configserver:http://${CONFIG_SERVER_USERNAME}:${CONFIG_SERVER_PASSWORD}@localhost:8888
+  profiles:
+    active: dev
+
+# Configuration Eureka
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${EUREKA_USERNAME}:${EUREKA_PASSWORD}@localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port:8085}

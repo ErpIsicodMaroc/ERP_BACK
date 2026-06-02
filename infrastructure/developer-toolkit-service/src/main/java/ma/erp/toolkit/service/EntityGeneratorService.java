@@ -1,0 +1,347 @@
+package ma.erp.toolkit.service;
+
+import com.squareup.javapoet.*;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import ma.erp.toolkit.dto.request.GenerateEntityRequest;
+import ma.erp.toolkit.exception.CodeGenerationException;
+import ma.erp.toolkit.model.FieldDefinition;
+import ma.erp.toolkit.model.GeneratedFile;
+import ma.erp.toolkit.util.CodeFormatter;
+import ma.erp.toolkit.util.NamingUtils;
+import ma.erp.toolkit.util.TypeConverter;
+import org.springframework.stereotype.Service;
+
+import javax.lang.model.element.Modifier;
+import java.io.StringWriter;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Générateur d'entités JPA.
+ * Utilise JavaPoet pour créer le code Java de manière type-safe.
+ * 
+ * @author ERP Maroc Team
+ * @version 1.0.0
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class EntityGeneratorService {
+
+    private final TypeConverter typeConverter;
+    private final NamingUtils namingUtils;
+    private final CodeFormatter codeFormatter;
+
+    /**
+     * Génère une entité JPA complète.
+     */
+    public GeneratedFile generate(GenerateEntityRequest request, String packageName) {
+        try {
+            String className = request.getEntityName();
+            String tableName = request.getTableName();
+
+            log.debug("Generating entity: {} for table: {}", className, tableName);
+
+            // Construction de la classe avec JavaPoet
+            TypeSpec.Builder entityBuilder = TypeSpec.classBuilder(className)
+                    .addModifiers(Modifier.PUBLIC)
+                    .addJavadoc(createJavadoc(request));
+
+            // Annotations Lombok
+            addLombokAnnotations(entityBuilder, request);
+
+            // Annotation JPA
+            entityBuilder.addAnnotation(ClassName.get("jakarta.persistence", "Entity"));
+            entityBuilder.addAnnotation(createTableAnnotation(tableName));
+
+            // Héritage de BaseEntity si demandé
+            if (Boolean.TRUE.equals(request.getOptions().getExtendBaseClasses())) {
+                entityBuilder.superclass(ClassName.get("ma.erp.commons.entity", "BaseEntity"));
+                log.debug("Entity extends BaseEntity");
+            }
+
+            // Ajouter les champs
+            for (FieldDefinition field : request.getFields()) {
+                FieldSpec fieldSpec = createField(field, request);
+                entityBuilder.addField(fieldSpec);
+            }
+
+            // Ajouter des méthodes utilitaires si nécessaire
+            addUtilityMethods(entityBuilder, request);
+
+            TypeSpec entityClass = entityBuilder.build();
+
+            // Générer le code Java
+            JavaFile javaFile = JavaFile.builder(packageName + ".entity", entityClass)
+                    .indent("    ")
+                    .build();
+
+            StringWriter writer = new StringWriter();
+            javaFile.writeTo(writer);
+            String content = writer.toString();
+
+            // Nettoyer le code
+            content = codeFormatter.cleanCode(content);
+
+            return GeneratedFile.builder()
+                    .fileName(className + ".java")
+                    .filePath("src/main/java/" + packageName.replace('.', '/') + "/entity/" + className + ".java")
+                    .content(content)
+                    .fileType("ENTITY")
+                    .language("java")
+                    .packageName(packageName + ".entity")
+                    .className(className)
+                    .linesOfCode(codeFormatter.countLines(content))
+                    .sizeInBytes(codeFormatter.calculateSize(content))
+                    .checksum(codeFormatter.calculateChecksum(content))
+                    .build();
+
+        } catch (Exception e) {
+            log.error("Failed to generate entity: {}", e.getMessage(), e);
+            throw new CodeGenerationException(
+                    "Failed to generate entity: " + e.getMessage(),
+                    e,
+                    request.getEntityName(),
+                    request.getServiceName(),
+                    "ENTITY"
+            );
+        }
+    }
+
+    /**
+     * Crée la Javadoc de l'entité.
+     */
+    private String createJavadoc(GenerateEntityRequest request) {
+        StringBuilder javadoc = new StringBuilder();
+        
+        javadoc.append("Entité ").append(request.getEntityName()).append(".\n");
+        
+        if (request.getDescription() != null && !request.getDescription().isBlank()) {
+            javadoc.append(request.getDescription()).append("\n");
+        }
+        
+        javadoc.append("Représente la table ").append(request.getTableName()).append(" en base de données.\n");
+        javadoc.append("\n");
+        javadoc.append("@author ").append(request.getAuthor() != null ? request.getAuthor() : "ERP Toolkit").append("\n");
+        javadoc.append("@version 1.0.0\n");
+        javadoc.append("Generated by ERP Maroc Developer Toolkit on ").append(LocalDateTime.now()).append("\n");
+        
+        if (Boolean.TRUE.equals(request.getOptions().getExtendBaseClasses())) {
+            javadoc.append("Hérite de BaseEntity (id, audit, tenancy).\n");
+        }
+        
+        return javadoc.toString();
+    }
+
+    /**
+     * Ajoute les annotations Lombok.
+     */
+    private void addLombokAnnotations(TypeSpec.Builder builder, GenerateEntityRequest request) {
+        if (Boolean.TRUE.equals(request.getOptions().getUseLombok())) {
+            builder.addAnnotation(ClassName.get("lombok", "Getter"));
+            builder.addAnnotation(ClassName.get("lombok", "Setter"));
+            builder.addAnnotation(ClassName.get("lombok", "NoArgsConstructor"));
+            builder.addAnnotation(ClassName.get("lombok", "AllArgsConstructor"));
+            
+            if (Boolean.TRUE.equals(request.getOptions().getExtendBaseClasses())) {
+                builder.addAnnotation(ClassName.get("lombok", "SuperBuilder"));
+            } else {
+                builder.addAnnotation(ClassName.get("lombok", "Builder"));
+            }
+        }
+    }
+
+    /**
+     * Crée l'annotation @Table.
+     */
+    private AnnotationSpec createTableAnnotation(String tableName) {
+        return AnnotationSpec.builder(ClassName.get("jakarta.persistence", "Table"))
+                .addMember("name", "$S", tableName)
+                .build();
+    }
+
+    /**
+     * Crée un champ avec toutes ses annotations.
+     */
+    private FieldSpec createField(FieldDefinition field, GenerateEntityRequest request) {
+        TypeName fieldType = typeConverter.toJavaType(field.getType());
+        FieldSpec.Builder fieldBuilder = FieldSpec.builder(fieldType, field.getName(), Modifier.PRIVATE);
+
+        // Javadoc
+        if (field.getDescription() != null && !field.getDescription().isBlank()) {
+            fieldBuilder.addJavadoc("$L\n", field.getDescription());
+        }
+
+        // Annotation @Column
+        addColumnAnnotation(fieldBuilder, field);
+
+        // Annotations de validation
+        if (Boolean.TRUE.equals(request.getOptions().getUseValidation())) {
+            addValidationAnnotations(fieldBuilder, field);
+        }
+
+        // Annotations de relation si c'est une relation
+        if (field.getRelationType() != null && !field.getRelationType().isBlank()) {
+            addRelationAnnotations(fieldBuilder, field);
+        }
+
+        return fieldBuilder.build();
+    }
+
+    /**
+     * Ajoute l'annotation @Column.
+     */
+    private void addColumnAnnotation(FieldSpec.Builder fieldBuilder, FieldDefinition field) {
+        AnnotationSpec.Builder columnBuilder = AnnotationSpec.builder(ClassName.get("jakarta.persistence", "Column"));
+        
+        if (field.getColumnName() != null && !field.getColumnName().isBlank()) {
+            columnBuilder.addMember("name", "$S", field.getColumnName());
+        }
+        
+        if (field.getMaxLength() != null && "String".equalsIgnoreCase(field.getType())) {
+            columnBuilder.addMember("length", "$L", field.getMaxLength());
+        }
+        
+        if (Boolean.TRUE.equals(field.getNullable())) {
+            columnBuilder.addMember("nullable", "$L", true);
+        } else if (Boolean.TRUE.equals(field.getRequired())) {
+            columnBuilder.addMember("nullable", "$L", false);
+        }
+        
+        if (Boolean.TRUE.equals(field.getUnique())) {
+            columnBuilder.addMember("unique", "$L", true);
+        }
+
+        fieldBuilder.addAnnotation(columnBuilder.build());
+    }
+
+    /**
+     * Ajoute les annotations de validation Bean Validation.
+     */
+    private void addValidationAnnotations(FieldSpec.Builder fieldBuilder, FieldDefinition field) {
+        // @NotNull ou @NotBlank
+        if (Boolean.TRUE.equals(field.getRequired())) {
+            if ("String".equalsIgnoreCase(field.getType())) {
+                fieldBuilder.addAnnotation(ClassName.get("jakarta.validation.constraints", "NotBlank"));
+            } else {
+                fieldBuilder.addAnnotation(ClassName.get("jakarta.validation.constraints", "NotNull"));
+            }
+        }
+
+        // Validations personnalisées
+        if (field.getValidations() != null) {
+            for (String validation : field.getValidations()) {
+                addCustomValidation(fieldBuilder, validation);
+            }
+        }
+
+        // @Size pour String
+        if ("String".equalsIgnoreCase(field.getType())) {
+            if (field.getMinLength() != null || field.getMaxLength() != null) {
+                AnnotationSpec.Builder sizeBuilder = AnnotationSpec.builder(
+                        ClassName.get("jakarta.validation.constraints", "Size")
+                );
+                
+                if (field.getMinLength() != null) {
+                    sizeBuilder.addMember("min", "$L", field.getMinLength());
+                }
+                if (field.getMaxLength() != null) {
+                    sizeBuilder.addMember("max", "$L", field.getMaxLength());
+                }
+                
+                fieldBuilder.addAnnotation(sizeBuilder.build());
+            }
+        }
+    }
+
+    /**
+     * Ajoute une validation personnalisée.
+     */
+    private void addCustomValidation(FieldSpec.Builder fieldBuilder, String validation) {
+        if (validation.contains("@Email")) {
+            fieldBuilder.addAnnotation(ClassName.get("jakarta.validation.constraints", "Email"));
+        } else if (validation.contains("@Min")) {
+            String value = validation.replaceAll(".*\\(([0-9]+)\\).*", "$1");
+            fieldBuilder.addAnnotation(AnnotationSpec.builder(
+                    ClassName.get("jakarta.validation.constraints", "Min"))
+                    .addMember("value", value)
+                    .build());
+        } else if (validation.contains("@Max")) {
+            String value = validation.replaceAll(".*\\(([0-9]+)\\).*", "$1");
+            fieldBuilder.addAnnotation(AnnotationSpec.builder(
+                    ClassName.get("jakarta.validation.constraints", "Max"))
+                    .addMember("value", value)
+                    .build());
+        } else if (validation.contains("@Pattern")) {
+            // Extraire le regex
+            String regex = validation.replaceAll(".*regex=\"([^\"]+)\".*", "$1");
+            fieldBuilder.addAnnotation(AnnotationSpec.builder(
+                    ClassName.get("jakarta.validation.constraints", "Pattern"))
+                    .addMember("regexp", "$S", regex)
+                    .build());
+        }
+    }
+
+    /**
+     * Ajoute les annotations de relation JPA.
+     */
+    private void addRelationAnnotations(FieldSpec.Builder fieldBuilder, FieldDefinition field) {
+        String relationType = field.getRelationType().toUpperCase();
+        
+        switch (relationType) {
+            case "MANY_TO_ONE":
+                fieldBuilder.addAnnotation(ClassName.get("jakarta.persistence", "ManyToOne"));
+                if (field.getJoinColumn() != null) {
+                    fieldBuilder.addAnnotation(AnnotationSpec.builder(
+                            ClassName.get("jakarta.persistence", "JoinColumn"))
+                            .addMember("name", "$S", field.getJoinColumn())
+                            .build());
+                }
+                break;
+                
+            case "ONE_TO_MANY":
+                fieldBuilder.addAnnotation(AnnotationSpec.builder(
+                        ClassName.get("jakarta.persistence", "OneToMany"))
+                        .addMember("mappedBy", "$S", field.getJoinColumn() != null ? field.getJoinColumn() : "id")
+                        .build());
+                break;
+                
+            case "ONE_TO_ONE":
+                fieldBuilder.addAnnotation(ClassName.get("jakarta.persistence", "OneToOne"));
+                if (field.getJoinColumn() != null) {
+                    fieldBuilder.addAnnotation(AnnotationSpec.builder(
+                            ClassName.get("jakarta.persistence", "JoinColumn"))
+                            .addMember("name", "$S", field.getJoinColumn())
+                            .build());
+                }
+                break;
+                
+            case "MANY_TO_MANY":
+                fieldBuilder.addAnnotation(ClassName.get("jakarta.persistence", "ManyToMany"));
+                break;
+        }
+    }
+
+    /**
+     * Ajoute des méthodes utilitaires si nécessaire.
+     */
+    private void addUtilityMethods(TypeSpec.Builder builder, GenerateEntityRequest request) {
+        // Ajouter des méthodes helper pour les champs status
+        boolean hasStatus = request.getFields().stream()
+                .anyMatch(f -> "status".equalsIgnoreCase(f.getName()));
+        
+        if (hasStatus) {
+            MethodSpec isActiveMethod = MethodSpec.methodBuilder("isActive")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(boolean.class)
+                    .addJavadoc("Vérifie si l'entité est active.\n")
+                    .addJavadoc("@return true si le statut est ACTIVE\n")
+                    .addStatement("return $S.equals(this.status)", "ACTIVE")
+                    .build();
+            
+            builder.addMethod(isActiveMethod);
+        }
+    }
+}

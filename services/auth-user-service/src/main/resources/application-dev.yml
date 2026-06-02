@@ -1,0 +1,160 @@
+spring:
+  config:
+    import: optional:classpath:secret.yml
+  datasource:
+    url: jdbc:postgresql://localhost:5432/erp_auth
+    username: erp_admin
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        show_sql: false
+    show-sql: false
+
+  liquibase:
+    clear-checksums: true
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    contexts: dev
+    enabled: true
+    drop-first: false
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: ${REDIS_PASSWORD}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000
+
+  security:
+    oauth2:
+      resourceserver:      #plus de client: vide
+        jwt:
+          issuer-uri: http://localhost:8180/realms/erp-maroc
+          #jwk-set-uri: http://localhost:8180/realms/erp-maroc/protocol/openid-connect/certs
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: kenzakoko963@gmail.com
+    password: woaixwfcpszukznu
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  session:                 # sous spring, même niveau que security
+    timeout: 30m
+    redis:
+      namespace: erp:auth:session
+      flush-mode: on-save
+
+server:
+  port: 8081
+  servlet:
+    context-path: /api/auth
+    session:
+      cookie:
+        name: ERP_SESSION
+        http-only: true
+        secure: false        # false en dev (HTTP), true en prod (HTTPS)
+        same-site: lax       # ← CRITIQUE : permet le cookie après redirect Keycloak
+        path: /
+        max-age: 1800
+
+logging:
+  level:
+    net.isicod.erp: DEBUG
+    org.springframework.security: DEBUG
+    liquibase: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: DEBUG
+  pattern:
+    console: "%d{HH:mm:ss} %5p %-20.20logger{19} : %m%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%t] %-40.40logger{39} : %m%n"
+  file:
+    name: logs/auth-user-service-dev.log
+    max-size: 10MB
+    max-history: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /management
+  endpoint:
+    health:
+      show-details: always
+  health:
+    redis:
+      enabled: true
+    db:
+      enabled: true
+    mail:
+      enabled: false
+    elasticsearch:
+      enabled: false
+
+app:
+  security:
+    cors:
+      allowed-origins: "http://localhost:3000,http://localhost:4200"
+      allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+      allowed-headers: "*"
+      allow-credentials: true
+  bff:
+    redirect-uri: http://localhost:8081/api/auth/callback
+    frontend-url: http://localhost:4200
+
+keycloak:
+  auth-server-url: http://localhost:8180
+  realm: erp-maroc
+  client-id: erp-auth-user-service
+  client-secret: ${KEYCLOAK_CLIENT_SECRET}
+  admin:
+    username: admin
+    password: ${KEYCLOAK_ADMIN_PASSWORD}
+  cache:
+    user-cache-ttl: 300
+    role-cache-ttl: 600
+  audit:
+    enabled: true
+    retention-days: 90
+
+springdoc:
+  api-docs:
+    path: /api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    try-it-out-enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+  packages-to-scan: net.isicod.erp.authuserservice
+  show-actuator: false
+

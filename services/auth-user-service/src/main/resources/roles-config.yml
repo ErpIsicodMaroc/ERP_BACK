@@ -1,0 +1,220 @@
+# src/main/resources/roles-config.yml
+roles:
+  # ── manageUser ──────────────────────────────────────────────────────
+  - code: "manageUser"
+    description: "Gérer les utilisateurs"
+    portee: GLOBALE
+    sensible: false
+    administration: true
+
+  # ── Département ─────────────────────────────────────────────────────
+  - code: "departement:creer"
+    description: "Créer un nouveau département"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "departement:modifier"
+    description: "Modifier un département existant"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "departement:supprimer"
+    description: "Supprimer un département"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "departement:lister"
+    description: "Lister les départements"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "departement:consulter"
+    description: "Consulter un département"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  # ── Rôle ────────────────────────────────────────────────────────────
+  - code: "role:personnaliser"
+    description: "Personnaliser les attributs métier d'un rôle"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "role:lister"
+    description: "Lister les rôles disponibles"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "role:consulter"
+    description: "Consulter le détail d'un rôle"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  # ── Profil Standard ─────────────────────────────────────────────────
+  - code: "profil-standard:creer"
+    description: "Créer un profil standard"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "profil-standard:modifier"
+    description: "Modifier un profil standard"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "profil-standard:supprimer"
+    description: "Supprimer un profil standard"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "profil-standard:lister"
+    description: "Lister les profils standards"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "profil-standard:ajouter-role"
+    description: "Ajouter un rôle dans un profil standard"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "profil-standard:retirer-role"
+    description: "Retirer un rôle d'un profil standard"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  # ── Profil Personnel ─────────────────────────────────────────────────
+  - code: "profil-personnel:ajouter-role"
+    description: "Ajouter un rôle d'exception au profil personnel"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "profil-personnel:retirer-role"
+    description: "Retirer un rôle d'exception du profil personnel"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "profil-personnel:consulter"
+    description: "Consulter le profil personnel d'un utilisateur"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  # ── Affectation ──────────────────────────────────────────────────────
+  - code: "affectation:attribuer"
+    description: "Attribuer un profil standard à un utilisateur"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "affectation:retirer"
+    description: "Retirer une affectation"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "affectation:lister"
+    description: "Lister les affectations"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  # ── Incompatibilité ──────────────────────────────────────────────────
+  - code: "incompatibilite-role:declarer"
+    description: "Déclarer une incompatibilité entre rôles"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "incompatibilite-role:modifier"
+    description: "Modifier une incompatibilité entre rôles"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "incompatibilite-role:supprimer"
+    description: "Supprimer une incompatibilité entre rôles"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "incompatibilite-role:lister"
+    description: "Lister les incompatibilités entre rôles"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "incompatibilite-profil:declarer"
+    description: "Déclarer une incompatibilité entre profils"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "incompatibilite-profil:modifier"
+    description: "Modifier une incompatibilité entre profils"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "incompatibilite-profil:supprimer"
+    description: "Supprimer une incompatibilité entre profils"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "incompatibilite-profil:lister"
+    description: "Lister les incompatibilités entre profils"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  # ── Validation sensibles ─────────────────────────────────────────────
+  - code: "validation:lister-pending"
+    description: "Lister les rôles sensibles en attente"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "validation:valider"
+    description: "Valider un rôle sensible"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "validation:rejeter"
+    description: "Rejeter un rôle sensible"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  # ── Revue trimestrielle ──────────────────────────────────────────────
+  - code: "revue:declencher"
+    description: "Déclencher une campagne de revue trimestrielle"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "revue:lister"
+    description: "Lister les campagnes de revue"
+    portee: GLOBALE
+    sensible: false
+    administration: false
+
+  - code: "revue:decider"
+    description: "Décider sur les rôles lors d'une campagne"
+    portee: GLOBALE
+    sensible: false
+    administration: false
